@@ -1,0 +1,102 @@
+#include <iostream>
+#include <iomanip>
+#include <fstream>
+#include <string>     
+#include <limits>     
+using namespace std;
+
+// Convert marks to grade
+string getGrade(int marks) {
+    if (marks >= 90) return "A";
+    else if (marks >= 85) return "B+";
+    else if (marks >= 75) return "B-";
+    else if (marks >= 70) return "C+";
+    else if (marks >= 65) return "C-";
+    else if (marks >= 50) return "D";
+    else return "F";
+}
+
+// Convert grade to grade points
+float getGradePoint(string grade) {
+    if (grade == "A") return 4.0;
+    else if (grade == "B+") return 3.5;
+    else if (grade == "B-") return 3.0;
+    else if (grade == "C+") return 2.5;
+    else if (grade == "C-") return 2.0;
+    else if (grade == "D") return 1.0;
+    else return 0.0;
+}
+
+int main() {
+    int semesters;
+    cout << "Enter number of semesters: ";
+    cin >> semesters;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n'); 
+
+    float totalCGPAPoints = 0.0;
+    int totalCreditsAllSem = 0;
+
+    ofstream report("StudentReport.txt");
+    report << "================ STUDENT REPORT ================\n";
+
+    for (int sem = 1; sem <= semesters; sem++) {
+        int courses;
+        cout << "\nSemester " << sem << ":\n";
+        cout << "Enter number of courses: ";
+        cin >> courses;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n'); 
+
+        string courseNames[20], grades[20];
+        int marks[20], credits[20];
+        float totalGradePoints = 0.0;
+        int totalCredits = 0;
+
+        report << "\n--------- Semester " << sem << " ---------\n";
+        report << left << setw(15) << "Course"
+               << setw(10) << "Marks"
+               << setw(10) << "Grade"
+               << setw(10) << "Credits" << endl;
+
+        for (int i = 0; i < courses; i++) {
+            cout << "\nEnter Course " << i + 1 << " Name: ";
+            getline(cin, courseNames[i]);
+
+            cout << "Enter Marks (0-100): ";
+            cin >> marks[i];
+
+            cout << "Enter Credit Hours: ";
+            cin >> credits[i];
+
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            grades[i] = getGrade(marks[i]);
+            totalCredits += credits[i];
+            totalGradePoints += getGradePoint(grades[i]) * credits[i];
+
+            report << left << setw(15) << courseNames[i]
+                   << setw(10) << marks[i]
+                   << setw(10) << grades[i]
+                   << setw(10) << credits[i] << endl;
+        }
+
+        float GPA = totalGradePoints / totalCredits;
+        totalCGPAPoints += totalGradePoints;
+        totalCreditsAllSem += totalCredits;
+
+        cout << fixed << setprecision(2);
+        cout << "\nSemester GPA: " << GPA << endl;
+        report << "Semester GPA: " << GPA << "\n";
+    }
+
+    float CGPA = totalCGPAPoints / totalCreditsAllSem;
+    cout << "\nOverall CGPA: " << CGPA << endl;
+
+    report << "\n=========================================\n";
+    report << "Overall CGPA: " << CGPA << "\n";
+    report << "=========================================\n";
+
+    report.close();
+    cout << "\nStudent report saved to StudentReport.txt\n";
+
+    return 0;
+}
